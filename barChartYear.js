@@ -49,21 +49,43 @@ svg.append('g')
     .call(yAxis)
 
 // Create bars
-//FIXME your code here. Be sure to class each bar as "yearBar"
-//  Consult your Day 5 from Exercise 3 for inspiration
-// Also be aware of the datum() function for the tooltip on mouseover
+// The bar color gets its own name so mouseout can reset to it
+var yearBarColor = "steelblue"
+
+svg.selectAll(".yearBar")
+    .data(yearData)
+    .enter()
+    .append("rect")
+    .attr("class", "yearBar")
+    .attr("x", d => xYearScale(d.Year))
+    .attr("y", d => yScale(d.Revenue))
+    .attr("width", xYearScale.bandwidth())
+    .attr("height", d => height - margin.bottom - yScale(d.Revenue))
+    .attr("fill", yearBarColor)
 
 // Mouseover events for year bars
 d3.selectAll(".yearBar")
     .on("mouseover", function(event)
     {
-        // FIXME your code here
-        console.log("mousing over a year bar")
+        // highlight the bar
+        d3.select(this).attr("fill", "red")
+
+        // tooltip: grab the data bound to this bar with datum()
+        var d = d3.select(this).datum()
+        var bar = d3.select(this)
+        d3.select("#svgYear").append("text")
+            .attr("class", "yearTooltip")
+            .attr("x", +bar.attr("x") + xYearScale.bandwidth() / 2)
+            .attr("y", +bar.attr("y") - 5)
+            .attr("text-anchor", "middle")
+            .style("font-size", "12px")
+            .text(d.Year + ": " + d.Revenue.toFixed(1))
     })
     .on("mouseout",function()
     {
-        // FIXME your code here
-        console.log("mouse leaving a year bar")
+        // back to the original color and remove the tooltip
+        d3.select(this).attr("fill", yearBarColor)
+        d3.selectAll(".yearTooltip").remove()
     });
 
 // Helper function to keep the click handler shorter
@@ -83,6 +105,30 @@ var sortYearChartByRevenueDescending = true
 d3.select("#svgYear")
     .on("mousedown", function(event)
     {
-        // FIXME your code here
-        console.log("click on year chart" + mouseCoords)
+        // where did the user click (relative to the svg)?
+        var mouseCoords = d3.pointer(event)
+        var mouseX = mouseCoords[0]
+        var mouseY = mouseCoords[1]
+        console.log("click on year chart " + mouseCoords)
+
+        if(mouseX < margin.left)
+        {
+            // clicked the Y-axis region: sort by revenue
+            if(sortYearChartByRevenueDescending)
+                yearData.sort((a, b) => b.Revenue - a.Revenue)
+            else
+                yearData.sort((a, b) => a.Revenue - b.Revenue)
+            sortYearChartByRevenueDescending = !sortYearChartByRevenueDescending
+            updateYearAxis()
+        }
+        else if(mouseY > height - margin.bottom)
+        {
+            // clicked the X-axis region: sort by year
+            if(sortYearDescending)
+                yearData.sort((a, b) => b.Year - a.Year)
+            else
+                yearData.sort((a, b) => a.Year - b.Year)
+            sortYearDescending = !sortYearDescending
+            updateYearAxis()
+        }
     });
