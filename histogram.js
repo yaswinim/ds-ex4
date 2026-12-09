@@ -6,6 +6,8 @@ var histogramData = []
 // Here we create the slider's scale and initial value
 var binSliderScale = d3.scaleLinear().rangeRound([2, 30])
 var binSliderValue = 2
+// start the slider at the same value so it matches the chart on load
+document.getElementById("binSlider").value = binSliderValue
 
 document.getElementById("binSlider").oninput = function() {
     // refresh the slider's value
@@ -118,18 +120,30 @@ function formHistogramBins(numBins, min, max) {
 }
 
 function createBars(numBins, min, max) {
-    // FIXME your code for creating bars here
+    // all bars go in one group so the slider can delete them together
+    var histColor = "seagreen"
+    d3.select(".histogram").append("g")
+        .attr("class", "histBars")
+        .selectAll(".histBar")
+        .data(histogramData)
+        .enter()
+        .append("rect")
+        .attr("class", "histBar")
+        .attr("x", d => xHistScale(d.rangeHigh))
+        .attr("y", d => yHistScale(d.count))
+        .attr("width", xHistScale.bandwidth())
+        .attr("height", d => height - margin.bottom - yHistScale(d.count))
+        .attr("fill", histColor)
+        .attr("stroke", "white")
 
     // Mouseover events for hist bars
     d3.selectAll(".histBar")
         .on("mouseover", function(event)
         {
-            // FIXME your code here
-            console.log("mousing over a hist bar")
+            d3.select(this).attr("fill", "red")
         })
         .on("mouseout",function()
         {
-            // FIXME your code here
-            console.log("mouse leaving a hist bar")
+            d3.select(this).attr("fill", "seagreen")
         });
 }

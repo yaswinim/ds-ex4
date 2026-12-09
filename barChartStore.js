@@ -49,23 +49,52 @@ svg.append('g')
     .call(yAxis)
 
 // Create bars
-// FIXME your code here. Be sure to class the bar as "storeBar"
-    
+var storeBarColor = "darkorange"
+
+svg.selectAll(".storeBar")
+    .data(storeData)
+    .enter()
+    .append("rect")
+    .attr("class", "storeBar")
+    .attr("x", d => xStoreScale(d.Store))
+    .attr("y", d => yScale(d.Revenue))
+    .attr("width", xStoreScale.bandwidth())
+    .attr("height", d => height - margin.bottom - yScale(d.Revenue))
+    .attr("fill", storeBarColor)
+
 // Mouseover/out events for store bars
 d3.selectAll(".storeBar").on("mouseover", function(event)
 {
-    // FIXME your code here
-    console.log("mousing over a store bar")
+    // highlight the bar
+    d3.select(this).attr("fill", "red")
+
+    // tooltip: grab the data bound to this bar with datum()
+    var d = d3.select(this).datum()
+    var bar = d3.select(this)
+    d3.select("#svgStore").append("text")
+        .attr("class", "storeTooltip")
+        .attr("x", +bar.attr("x") + xStoreScale.bandwidth() / 2)
+        .attr("y", +bar.attr("y") - 5)
+        .attr("text-anchor", "middle")
+        .style("font-size", "12px")
+        .text(d.Store + ": " + d.Revenue.toFixed(1))
 })
 .on("mouseout",function(event)
 {
-    // FIXME your code here
-    console.log("mouse leaving a store bar")
+    // back to the original color and remove the tooltip
+    d3.select(this).attr("fill", storeBarColor)
+    d3.selectAll(".storeTooltip").remove()
 });
 
 // Helper function to keep the click handler shorter
 function updateStoreAxis() {
-    // FIXME your code here
+    // rebuild the scale
+    var x0 = xStoreScale.domain(storeData.map(function (d) {return d.Store;}));
+    // move the bars around based on new scale
+    d3.selectAll(".storeBar")
+        .attr("x", function(d) {return x0(d.Store);});
+    // render axis using new scale
+    d3.select(".x-axis-stores").call(xStoreAxis);
 }
 
 // click event for the Store chart
@@ -73,6 +102,30 @@ var sortStoreDescending = true
 var sortStoreChartByRevenueDescending = true
 d3.select("#svgStore").on("mousedown", function(event)
 {
-    // FIXME your code here
-    console.log("click on store chart" + mouseCoords)
+    // where did the user click (relative to the svg)?
+    var mouseCoords = d3.pointer(event)
+    var mouseX = mouseCoords[0]
+    var mouseY = mouseCoords[1]
+    console.log("click on store chart " + mouseCoords)
+
+    if(mouseX < margin.left)
+    {
+        // clicked the Y-axis region: sort by revenue
+        if(sortStoreChartByRevenueDescending)
+            storeData.sort((a, b) => b.Revenue - a.Revenue)
+        else
+            storeData.sort((a, b) => a.Revenue - b.Revenue)
+        sortStoreChartByRevenueDescending = !sortStoreChartByRevenueDescending
+        updateStoreAxis()
+    }
+    else if(mouseY > height - margin.bottom)
+    {
+        // clicked the X-axis region: sort by store name
+        if(sortStoreDescending)
+            storeData.sort((a, b) => b.Store.localeCompare(a.Store))
+        else
+            storeData.sort((a, b) => a.Store.localeCompare(b.Store))
+        sortStoreDescending = !sortStoreDescending
+        updateStoreAxis()
+    }
 });

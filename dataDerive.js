@@ -39,7 +39,18 @@ for(j = 0; j < rawData.length; ++j)
     //////////////////////////////////////////////
     // store block
         
-    // FIXME your code here
+    var foundStore = false
+    for(i = 0; i < storeData.length; ++i)
+        // if we have previously seen records from this store, add to the total
+        if(rawData[j].Store == storeData[i].Store)
+        {
+            storeData[i].Revenue += revenueHere;
+            foundStore = true
+            break;
+        }
+    // If we didnt find it, create new record
+    if(!foundStore)
+        storeData.push({ Store: rawData[j].Store, Revenue: revenueHere})
         
     //////////////////////////////////////////////
     // Find min/max values for histogram formation
